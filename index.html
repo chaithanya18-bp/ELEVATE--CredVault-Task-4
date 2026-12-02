@@ -1,1 +1,333 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CredVault - Digital Certificate Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #102b55;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 28px;
+}
+
+nav {
+    background: #183c70;
+    padding: 12px;
+    text-align: center;
+}
+
+nav button {
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+h2 {
+    color: #102b55;
+    margin-bottom: 18px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 9px 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+label {
+    font-weight: bold;
+}
+
+.action {
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+}
+
+.action:hover {
+    background: #1d4ed8;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 12px;
+    background: #eff6ff;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    background: #102b55;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>CredVault</h1>
+    <p>Digital Certificate Management System</p>
+</header>
+
+<nav>
+    <button onclick="showSection('home')">Home</button>
+    <button onclick="showSection('apply')">Apply</button>
+    <button onclick="showSection('track')">Track Application</button>
+    <button onclick="showSection('verify')">Verify Certificate</button>
+</nav>
+
+<div class="container">
+
+<section id="home" class="card">
+    <h2>Welcome to CredVault</h2>
+    <p>
+        CredVault is a Digital Certificate Management System
+        developed using HTML, CSS, JavaScript, Node.js and Express.
+    </p>
+    <br>
+    <p>
+        Apply for certificates, track your application status
+        and verify certificates through one platform.
+    </p>
+</section>
+
+<section id="apply" class="card hidden">
+    <h2>Student Application Form</h2>
+
+    <form id="applicationForm">
+
+        <label>Full Name</label>
+        <input type="text" id="name" required placeholder="Enter your name">
+
+        <label>Phone Number</label>
+        <input type="tel" id="phone" required
+        pattern="[0-9]{10}" maxlength="10"
+        placeholder="Enter 10 digit mobile number">
+
+        <label>Gender</label>
+        <select id="gender" required>
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+
+        <label>City</label>
+        <input type="text" id="city" required placeholder="Enter city">
+
+        <label>State</label>
+        <input type="text" id="state" required placeholder="Enter state">
+
+        <button class="action" type="submit">
+            Submit Application
+        </button>
+    </form>
+
+    <div id="applicationResult" class="result hidden"></div>
+</section>
+
+<section id="track" class="card hidden">
+    <h2>Track Your Application</h2>
+
+    <label>Application ID</label>
+    <input type="text" id="applicationId"
+    placeholder="Enter your Application ID">
+
+    <button class="action" onclick="trackApplication()">
+        Track Status
+    </button>
+
+    <div id="trackResult" class="result hidden"></div>
+</section>
+
+<section id="verify" class="card hidden">
+    <h2>Certificate Verification</h2>
+
+    <label>Certificate ID</label>
+    <input type="text" id="certificateId"
+    placeholder="Enter Certificate ID">
+
+    <button class="action" onclick="verifyCertificate()">
+        Verify Certificate
+    </button>
+
+    <div id="verifyResult" class="result hidden"></div>
+</section>
+
+</div>
+
+<footer>
+    <p>© 2026 CredVault | Digital Certificate Management System</p>
+    <p>Developed using Node.js and Express</p>
+</footer>
+
+<script>
+const API = "/api";
+
+function showSection(sectionId) {
+    document.querySelectorAll(".container section").forEach(section => {
+        section.classList.add("hidden");
+    });
+
+    document.getElementById(sectionId).classList.remove("hidden");
+}
+
+function displayResult(id, data) {
+    const element = document.getElementById(id);
+    element.textContent = typeof data === "string"
+        ? data
+        : JSON.stringify(data, null, 2);
+    element.classList.remove("hidden");
+}
+
+async function applicationRequest(url, options) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || data.error || "Request failed");
+    }
+
+    return data;
+}
+
+document.getElementById("applicationForm")
+.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const application = {
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        gender: document.getElementById("gender").value,
+        city: document.getElementById("city").value.trim(),
+        state: document.getElementById("state").value.trim()
+    };
+
+    try {
+        const data = await applicationRequest(
+            API + "/applications",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(application)
+            }
+        );
+
+        displayResult(
+            "applicationResult",
+            "Application submitted successfully!\n" +
+            JSON.stringify(data, null, 2)
+        );
+
+        if (data.applicationId) {
+            document.getElementById("applicationId").value =
+                data.applicationId;
+        }
+
+        this.reset();
+
+    } catch (error) {
+        displayResult("applicationResult", "Error: " + error.message);
+    }
+});
+
+async function trackApplication() {
+    const id = document.getElementById("applicationId")
+        .value.trim();
+
+    if (!id) {
+        displayResult("trackResult", "Please enter Application ID.");
+        return;
+    }
+
+    try {
+        const data = await applicationRequest(
+            API + "/applications/track/" + encodeURIComponent(id)
+        );
+
+        displayResult("trackResult", data);
+
+    } catch (error) {
+        displayResult("trackResult", "Error: " + error.message);
+    }
+}
+
+async function verifyCertificate() {
+    const id = document.getElementById("certificateId")
+        .value.trim();
+
+    if (!id) {
+        displayResult("verifyResult", "Please enter Certificate ID.");
+        return;
+    }
+
+    try {
+        const data = await applicationRequest(
+            API + "/certificates/verify/" + encodeURIComponent(id)
+        );
+
+        displayResult("verifyResult", data);
+
+    } catch (error) {
+        displayResult("verifyResult", "Error: " + error.message);
+    }
+}
+</script>
+
+</body>
+</html>
+
